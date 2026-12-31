@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Residents{% endblock %}
+{% block page_title %}Residents{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Residents</h1>
+    <p>Browse houses and their occupants by wing.</p>
+  </div>
+</div>
+
+{% if houses %}
+  {% set wings = houses | map(attribute='wing') | unique | list %}
+  {% for wing in wings | sort %}
+  <div style="margin-bottom:28px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      <div style="width:32px;height:32px;border-radius:8px;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;">{{ wing }}</div>
+      <h2 style="font-size:1rem;font-weight:600;">Wing {{ wing }}</h2>
+    </div>
+    <div class="grid-auto">
+      {% for h in houses if h.wing == wing %}
+      <a href="{{ url_for('house_detail', house_no=h.house_no) }}" class="house-card" style="display:block;">
+        <div class="house-card-header">
+          <span class="house-no-badge">{{ h.house_no }}</span>
+          <span class="wing-tag">Wing {{ h.wing }}</span>
+        </div>
+        {% if h.resident_count > 0 %}
+          <div class="house-status">
+            <i class="fa-solid fa-circle" style="color:var(--success);font-size:.5rem;margin-right:4px;"></i>
+            {{ h.resident_count }} resident{{ 's' if h.resident_count != 1 else '' }}
+          </div>
+          <div style="font-size:.78rem;color:var(--text2);margin-top:4px;line-height:1.4;">{{ h.members }}</div>
+        {% else %}
+          <div class="house-status available">
+            <i class="fa-solid fa-circle" style="font-size:.5rem;margin-right:4px;"></i> Available
+          </div>
+        {% endif %}
+        <div style="margin-top:10px;font-size:.73rem;color:var(--primary);font-weight:600;">View details →</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state">
+  <i class="fa-solid fa-building"></i>
+  <p>No houses found. Please run /setup_db first.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}House {{ house.house_no if house else '' }}{% endblock %}
+{% block page_title %}House Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>House {{ house.house_no if house else 'N/A' }}</h1>
+    <p>Wing {{ house.wing if house else '' }} — All occupant details</p>
+  </div>
+  <a href="{{ url_for('residents') }}" class="btn btn-outline">
+    <i class="fa-solid fa-arrow-left"></i> Back to Residents
+  </a>
+</div>
+
+{% if house %}
+<div class="info-grid" style="margin-bottom:20px;">
+  <div class="info-item">
+    <div class="info-label">House Number</div>
+    <div class="info-value">{{ house.house_no }}</div>
+  </div>
+  <div class="info-item">
+    <div class="info-label">Wing</div>
+    <div class="info-value">Wing {{ house.wing }}</div>
+  </div>
+  <div class="info-item">
+    <div class="info-label">Occupants</div>
+    <div class="info-value">{{ members | length }}</div>
+  </div>
+  <div class="info-item">
+    <div class="info-label">Parking Slots</div>
+    <div class="info-value">{{ parking | length }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Members -->
+  <div class="card">
+    <div class="card-header"><h2><i class="fa-solid fa-users" style="margin-right:6px;color:var(--primary);"></i>Occupants</h2></div>
+    {% if members %}
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Name</th><th>Role</th><th>Email</th></tr></thead>
+        <tbody>
+        {% for m in members %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#7c3aed);color:white;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ m.name[0].upper() }}</div>
+              <strong>{{ m.name }}</strong>
+            </div>
+          </td>
+          <td><span class="badge badge-info">{{ m.role | capitalize }}</span></td>
+          <td style="font-size:.78rem;">{{ m.email }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-user-slash"></i><p>No occupants</p></div>
+    {% endif %}
+  </div>
+
+  <!-- Parking -->
+  <div class="card">
+    <div class="card-header"><h2><i class="fa-solid fa-square-parking" style="margin-right:6px;color:var(--primary);"></i>Parking Slots</h2></div>
+    {% if parking %}
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Parking ID</th><th>Slot No</th></tr></thead>
+        <tbody>
+        {% for p in parking %}
+        <tr>
+          <td><strong>#{{ p.parking_id }}</strong></td>
+          <td><span class="badge badge-info">{{ p.slot_no }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-square-parking"></i><p>No parking allocated</p></div>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="empty-state"><i class="fa-solid fa-building"></i><p>House not found.</p></div>
+{% endif %}
+{% endblock %}

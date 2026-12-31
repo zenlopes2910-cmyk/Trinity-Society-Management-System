@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Trinity Society — {% block title %}Dashboard{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="fa-solid fa-building"></i></div>
+    <div class="brand-text">
+      <span class="brand-name">Trinity</span>
+      <span class="brand-sub">Society</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">MAIN</div>
+    <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+      <i class="fa-solid fa-grid-2"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('residents') }}" class="nav-item {% if request.endpoint in ['residents','house_detail'] %}active{% endif %}">
+      <i class="fa-solid fa-users"></i><span>Residents</span>
+    </a>
+
+    <div class="nav-section-label">OPERATIONS</div>
+    {% if session.get('role') in ['secretary','cashier','member'] %}
+    <a href="{{ url_for('complaints_admin') }}" class="nav-item {% if request.endpoint == 'complaints_admin' %}active{% endif %}">
+      <i class="fa-solid fa-triangle-exclamation"></i><span>Complaints</span>
+    </a>
+    {% else %}
+    <a href="{{ url_for('complaints_resident') }}" class="nav-item {% if request.endpoint in ['complaints_resident','raise_complaint'] %}active{% endif %}">
+      <i class="fa-solid fa-triangle-exclamation"></i><span>Complaints</span>
+    </a>
+    {% endif %}
+    <a href="{{ url_for('maintenance') }}" class="nav-item {% if request.endpoint == 'maintenance' %}active{% endif %}">
+      <i class="fa-solid fa-wrench"></i><span>Maintenance</span>
+    </a>
+    <a href="{{ url_for('parking') }}" class="nav-item {% if request.endpoint == 'parking' %}active{% endif %}">
+      <i class="fa-solid fa-square-parking"></i><span>Parking</span>
+    </a>
+
+    <div class="nav-section-label">COMMUNITY</div>
+    <a href="{{ url_for('notices') }}" class="nav-item {% if request.endpoint == 'notices' %}active{% endif %}">
+      <i class="fa-solid fa-bell"></i><span>Notices</span>
+    </a>
+    <a href="{{ url_for('staff') }}" class="nav-item {% if request.endpoint == 'staff' %}active{% endif %}">
+      <i class="fa-solid fa-user-tie"></i><span>Staff</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-avatar-sm">{{ session.get('name','?')[0].upper() }}</div>
+      <div class="user-info-sm">
+        <span class="user-name-sm">{{ session.get('name','User') }}</span>
+        <span class="user-role-sm">{{ session.get('role','resident') | capitalize }}</span>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="logout-btn" title="Logout">
+      <i class="fa-solid fa-arrow-right-from-bracket"></i>
+    </a>
+  </div>
+</aside>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper">
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+    <div class="topbar-right">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+      </button>
+      <div class="topbar-user">
+        <div class="user-avatar">{{ session.get('name','?')[0].upper() }}</div>
+        <div class="topbar-user-info">
+          <span class="topbar-user-name">{{ session.get('name','User') }}</span>
+          <span class="topbar-user-role">{{ session.get('role','resident') | capitalize }}</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts-container">
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+            <span>{{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

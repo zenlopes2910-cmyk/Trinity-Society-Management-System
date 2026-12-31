@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Manage Complaints{% endblock %}
+{% block page_title %}Manage Complaints{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Manage Complaints</h1>
+    <p>Assign staff and update complaint status.</p>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-bar">
+  <label>Filter by Status:</label>
+  {% for s in ['All','Open','In Progress','Resolved'] %}
+  <a href="{{ url_for('complaints_admin', status=s) }}"
+     class="btn btn-sm {% if status_filter == s %}btn-primary{% else %}btn-outline{% endif %}">
+    {{ s }}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    {% if complaints %}
+    <table>
+      <thead>
+        <tr>
+          <th>#ID</th>
+          <th>Resident</th>
+          <th>House</th>
+          <th>Issue</th>
+          <th>Status</th>
+          <th>Assigned Staff</th>
+          <th>Assign Staff</th>
+          <th>Update Status</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in complaints %}
+      <tr>
+        <td><strong>#C{{ c.complaint_id }}</strong></td>
+        <td><strong>{{ c.resident_name }}</strong></td>
+        <td>{{ c.house_no }}</td>
+        <td>{{ c.issue_type }}</td>
+        <td>
+          {% if c.status == 'Open' %}
+          <span class="badge badge-open">Open</span>
+          {% elif c.status == 'In Progress' %}
+          <span class="badge badge-progress">In Progress</span>
+          {% else %}
+          <span class="badge badge-resolved">Resolved</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if c.staff_name %}
+          <span style="font-size:.8rem;color:var(--success);font-weight:600;">
+            <i class="fa-solid fa-circle-check"></i> {{ c.staff_name }}
+          </span>
+          {% else %}
+          <span style="font-size:.78rem;color:var(--text3);">Unassigned</span>
+          {% endif %}
+        </td>
+        <td>
+          <form action="{{ url_for('assign_staff', complaint_id=c.complaint_id) }}" method="POST">
+            <div class="assign-form">
+              <select name="staff_id" required>
+                <option value="">Select Staff</option>
+                {% for s in staff_list %}
+                <option value="{{ s.staff_id }}" {% if c.staff_name == s.name %}selected{% endif %}>
+                  {{ s.name }} ({{ s.role }})
+                </option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-xs">
+                <i class="fa-solid fa-check"></i>
+              </button>
+            </div>
+          </form>
+        </td>
+        <td>
+          <form action="{{ url_for('update_complaint_status', complaint_id=c.complaint_id) }}" method="POST" class="status-form">
+            <select name="status" class="form-control" style="padding:4px 8px;font-size:.75rem;width:120px;" onchange="this.form.submit()">
+              <option value="Open"        {% if c.status=='Open'        %}selected{% endif %}>Open</option>
+              <option value="In Progress" {% if c.status=='In Progress' %}selected{% endif %}>In Progress</option>
+              <option value="Resolved"    {% if c.status=='Resolved'    %}selected{% endif %}>Resolved</option>
+            </select>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-inbox"></i>
+      <p>No complaints found{% if status_filter != 'All' %} with status "{{ status_filter }}"{% endif %}.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Maintenance{% endblock %}
+{% block page_title %}Maintenance{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Maintenance Records</h1>
+    <p>All ongoing and completed maintenance assignments.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    {% if records %}
+    <table>
+      <thead>
+        <tr>
+          <th>Maintenance ID</th>
+          <th>Complaint #</th>
+          <th>Issue Type</th>
+          <th>House No</th>
+          <th>Staff Name</th>
+          <th>Staff Role</th>
+          <th>Contact</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in records %}
+      <tr>
+        <td><strong>#M{{ r.maintenance_id }}</strong></td>
+        <td><strong>#C{{ r.complaint_id }}</strong></td>
+        <td>{{ r.issue_type }}</td>
+        <td>{{ r.house_no }}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#7c3aed);color:white;font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ r.staff_name[0].upper() }}</div>
+            <strong>{{ r.staff_name }}</strong>
+          </div>
+        </td>
+        <td><span class="badge badge-info">{{ r.staff_role | capitalize }}</span></td>
+        <td style="font-size:.8rem;">{{ r.contact }}</td>
+        <td>
+          {% if r.status == 'Open' %}
+          <span class="badge badge-open">Open</span>
+          {% elif r.status == 'In Progress' %}
+          <span class="badge badge-progress">In Progress</span>
+          {% else %}
+          <span class="badge badge-resolved">Resolved</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-wrench"></i>
+      <p>No maintenance records yet. Assign staff to complaints to see records here.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block page_title %}Staff & Services{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Staff & Services</h1>
+    <p>Society maintenance and service staff directory.</p>
+  </div>
+</div>
+
+{% if session.get('role') in ['secretary','cashier','member'] %}
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header"><h2><i class="fa-solid fa-user-plus" style="color:var(--primary);margin-right:6px;"></i>Add New Staff</h2></div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('add_staff') }}">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0;">
+          <label>Name</label>
+          <input type="text" name="name" class="form-control" placeholder="Staff name" required/>
+        </div>
+        <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0;">
+          <label>Role</label>
+          <select name="role" class="form-control" required>
+            <option value="">Select Role</option>
+            <option value="plumber">Plumber</option>
+            <option value="electrician">Electrician</option>
+            <option value="housekeeping">Housekeeping</option>
+            <option value="security">Security</option>
+            <option value="gardener">Gardener</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0;">
+          <label>Contact</label>
+          <input type="text" name="contact" class="form-control" placeholder="Phone number" required/>
+        </div>
+        <div style="margin-bottom:0;">
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add Staff
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if staff_list %}
+{% set roles = staff_list | map(attribute='role') | unique | list %}
+{% for role in roles | sort %}
+<div style="margin-bottom:24px;">
+  <h3 style="font-size:.85rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">
+    <i class="fa-solid fa-circle" style="font-size:.4rem;margin-right:6px;color:var(--primary);"></i>{{ role | capitalize }}
+  </h3>
+  <div class="staff-grid">
+    {% for s in staff_list if s.role == role %}
+    <div class="staff-card">
+      <div class="staff-avatar">{{ s.name[0].upper() }}</div>
+      <div class="staff-name">{{ s.name }}</div>
+      <div class="staff-role">{{ s.role }}</div>
+      <div class="staff-contact"><i class="fa-solid fa-phone" style="margin-right:4px;color:var(--text3);font-size:.7rem;"></i>{{ s.contact }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+  <i class="fa-solid fa-user-tie"></i>
+  <p>No staff members found.</p>
+</div>
+{% endif %}
+{% endblock %}

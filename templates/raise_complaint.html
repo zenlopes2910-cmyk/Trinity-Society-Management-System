@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Raise Complaint{% endblock %}
+{% block page_title %}Raise Complaint{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Raise a Complaint</h1>
+    <p>Describe your issue and our team will address it promptly.</p>
+  </div>
+  <a href="{{ url_for('complaints_resident') }}" class="btn btn-outline">
+    <i class="fa-solid fa-arrow-left"></i> Back
+  </a>
+</div>
+
+<div style="max-width:580px;">
+  <div class="card">
+    <div class="card-header"><h2><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);margin-right:6px;"></i>Complaint Details</h2></div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('raise_complaint') }}">
+        <div class="form-group">
+          <label>Issue Type</label>
+          <select name="issue_type" class="form-control" required>
+            <option value="">— Select Issue Type —</option>
+            <option value="Water Leakage">Water Leakage</option>
+            <option value="Electrical Issue">Electrical Issue</option>
+            <option value="Lift Issue">Lift Issue</option>
+            <option value="Parking Issue">Parking Issue</option>
+            <option value="Plumbing Issue">Plumbing Issue</option>
+            <option value="Housekeeping">Housekeeping</option>
+            <option value="Noise Complaint">Noise Complaint</option>
+            <option value="Security Concern">Security Concern</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" class="form-control" rows="5" placeholder="Describe your issue in detail..." required></textarea>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-paper-plane"></i> Submit Complaint
+          </button>
+          <a href="{{ url_for('complaints_resident') }}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Welcome back, {{ session.get('name','User') }}! 👋</h1>
+    <p>Here's what's happening in Trinity Society today.</p>
+  </div>
+  {% if session.get('role') in ['secretary','cashier','member'] %}
+  <a href="{{ url_for('notices') }}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Add Notice
+  </a>
+  {% endif %}
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total_residents }}</div>
+      <div class="stat-label">Total Residents</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ open_complaints }}</div>
+      <div class="stat-label">Open Complaints</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="fa-solid fa-wrench"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ active_maintenance }}</div>
+      <div class="stat-label">Active Maintenance</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple"><i class="fa-solid fa-bell"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ notices_count }}</div>
+      <div class="stat-label">Notices Posted</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:20px;">
+  <!-- Recent Complaints -->
+  <div class="card">
+    <div class="card-header">
+      <h2><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);margin-right:6px;"></i>Recent Complaints</h2>
+      <a href="{{ url_for('complaints_admin') if session.get('role') in ['secretary','cashier','member'] else url_for('complaints_resident') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="table-wrapper">
+      {% if recent_complaints %}
+      <table>
+        <thead><tr><th>#</th><th>Resident</th><th>Issue</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for c in recent_complaints %}
+        <tr>
+          <td><strong>#C{{ c.complaint_id }}</strong></td>
+          <td>{{ c.resident_name }} <br><span style="font-size:.72rem;color:var(--text3);">{{ c.house_no }}</span></td>
+          <td>{{ c.issue_type }}</td>
+          <td>
+            {% if c.status == 'Open' %}
+            <span class="badge badge-open">Open</span>
+            {% elif c.status == 'In Progress' %}
+            <span class="badge badge-progress">In Progress</span>
+            {% else %}
+            <span class="badge badge-resolved">Resolved</span>
+            {% endif %}
+          </td>
+          <td style="font-size:.78rem;">{{ c.date_raised }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i class="fa-solid fa-inbox"></i><p>No complaints yet</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Notices + Wing -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <h2><i class="fa-solid fa-bell" style="color:var(--primary);margin-right:6px;"></i>Recent Notices</h2>
+        <a href="{{ url_for('notices') }}" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:12px;padding-top:14px;">
+        {% if recent_notices %}
+        {% for n in recent_notices %}
+        <div class="notice-card" style="padding:12px;gap:10px;">
+          <div class="notice-icon" style="width:32px;height:32px;font-size:.75rem;"><i class="fa-solid fa-bullhorn"></i></div>
+          <div class="notice-content">
+            <div class="notice-title" style="font-size:.85rem;">{{ n.title }}</div>
+            <div class="notice-desc">{{ n.description[:80] }}{% if n.description|length > 80 %}...{% endif %}</div>
+            <div class="notice-date">{{ n.date_posted }}</div>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state" style="padding:20px;"><i class="fa-solid fa-bell-slash"></i><p>No notices yet</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Wing Overview -->
+    {% if wings %}
+    <div class="card">
+      <div class="card-header"><h2>Wing Overview</h2></div>
+      <div class="card-body">
+        <div class="wing-cards">
+          {% set wing_colors = ['#4361ee','#12b76a','#7c3aed','#f79009'] %}
+          {% for w in wings %}
+          {% set pct = ((w.occupied / w.total * 100) | int) if w.total > 0 else 0 %}
+          <div class="wing-card">
+            <div class="wing-header">
+              <div class="wing-icon" style="background:{{ wing_colors[loop.index0 % 4] }};">{{ w.wing }}</div>
+              <span class="wing-name">Wing {{ w.wing }}</span>
+            </div>
+            <div class="wing-stats">
+              <div class="wing-stat"><span class="wing-stat-val">{{ w.total }}</span><span class="wing-stat-lbl">Flats</span></div>
+              <div class="wing-stat"><span class="wing-stat-val" style="color:var(--success);">{{ w.occupied }}</span><span class="wing-stat-lbl">Occupied</span></div>
+              <div class="wing-stat"><span class="wing-stat-val" style="color:var(--text3);">{{ w.total - w.occupied }}</span><span class="wing-stat-lbl">Vacant</span></div>
+            </div>
+            <div class="wing-bar"><div class="wing-bar-fill" data-pct="{{ pct }}" style="background:{{ wing_colors[loop.index0 % 4] }};"></div></div>
+            <div class="wing-pct">{{ pct }}% Occupied</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card">
+  <div class="card-header"><h2>Quick Actions</h2></div>
+  <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap;">
+    {% if session.get('role') in ['secretary','cashier','member'] %}
+    <a href="{{ url_for('notices') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Notice</a>
+    <a href="{{ url_for('complaints_admin') }}" class="btn btn-outline"><i class="fa-solid fa-list-check"></i> Manage Complaints</a>
+    <a href="{{ url_for('staff') }}" class="btn btn-outline"><i class="fa-solid fa-user-tie"></i> Manage Staff</a>
+    {% else %}
+    <a href="{{ url_for('raise_complaint') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Raise Complaint</a>
+    <a href="{{ url_for('notices') }}" class="btn btn-outline"><i class="fa-solid fa-bell"></i> View Notices</a>
+    {% endif %}
+    <a href="{{ url_for('residents') }}" class="btn btn-outline"><i class="fa-solid fa-building"></i> View Residents</a>
+    <a href="{{ url_for('maintenance') }}" class="btn btn-outline"><i class="fa-solid fa-wrench"></i> Maintenance</a>
+    <a href="{{ url_for('parking') }}" class="btn btn-outline"><i class="fa-solid fa-square-parking"></i> Parking</a>
+  </div>
+</div>
+{% endblock %}

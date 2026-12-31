@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My Complaints{% endblock %}
+{% block page_title %}My Complaints{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>My Complaints</h1>
+    <p>Track the status of your raised complaints.</p>
+  </div>
+  <a href="{{ url_for('raise_complaint') }}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Raise Complaint
+  </a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    {% if complaints %}
+    <table>
+      <thead>
+        <tr>
+          <th>#ID</th>
+          <th>Issue Type</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Assigned To</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in complaints %}
+      <tr>
+        <td><strong>#C{{ c.complaint_id }}</strong></td>
+        <td><strong>{{ c.issue_type }}</strong></td>
+        <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ c.description }}</td>
+        <td>
+          {% if c.status == 'Open' %}
+          <span class="badge badge-open">Open</span>
+          {% elif c.status == 'In Progress' %}
+          <span class="badge badge-progress">In Progress</span>
+          {% else %}
+          <span class="badge badge-resolved">Resolved</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if c.staff_name %}
+          <span style="font-size:.8rem;color:var(--text);">{{ c.staff_name }}</span>
+          {% else %}
+          <span style="font-size:.78rem;color:var(--text3);">Unassigned</span>
+          {% endif %}
+        </td>
+        <td style="font-size:.78rem;">{{ c.date_raised }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-inbox"></i>
+      <p>No complaints raised yet. <a href="{{ url_for('raise_complaint') }}" style="color:var(--primary);">Raise one now</a></p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Parking{% endblock %}
+{% block page_title %}Parking Allocation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Parking</h1>
+    <p>Manage society parking slot allocations.</p>
+  </div>
+</div>
+
+{% if session.get('role') in ['secretary','cashier','member'] %}
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header"><h2><i class="fa-solid fa-plus" style="color:var(--primary);margin-right:6px;"></i>Assign Parking Slot</h2></div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('add_parking') }}">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0;">
+          <label>Slot Number</label>
+          <input type="text" name="slot_no" class="form-control" placeholder="e.g. P1, P2" required/>
+        </div>
+        <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0;">
+          <label>House Number</label>
+          <select name="house_no" class="form-control" required>
+            <option value="">Select House</option>
+            {% for h in houses %}
+            <option value="{{ h.house_no }}">{{ h.house_no }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Assign</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="table-wrapper">
+    {% if slots %}
+    <table>
+      <thead>
+        <tr><th>#</th><th>Slot No</th><th>House No</th><th>Residents</th></tr>
+      </thead>
+      <tbody>
+      {% for s in slots %}
+      <tr>
+        <td><strong>#{{ s.parking_id }}</strong></td>
+        <td><span class="badge badge-info">{{ s.slot_no }}</span></td>
+        <td>{{ s.house_no }}</td>
+        <td style="font-size:.82rem;color:var(--text2);">{{ s.residents or '—' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-square-parking"></i>
+      <p>No parking slots assigned yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
