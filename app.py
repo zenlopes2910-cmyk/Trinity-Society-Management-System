@@ -3,14 +3,15 @@ import psycopg2
 import psycopg2.extras
 from datetime import datetime
 from functools import wraps
+import os
 
 app = Flask(__name__)
-app.secret_key = 'trinity_secret_key_2024'
+app.secret_key = os.environ.get("FLASK_SECRET_KEY")
 
 DB_CONFIG = {
     'dbname': 'trinity_db',
     'user': 'postgres',
-    'password': 'Zen2928@',
+    'password': os.environ.get("DB_PASSWORD"),
     'host': 'localhost',
     'port': 5432
 }
